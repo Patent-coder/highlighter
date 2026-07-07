@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Keyword Highlighter — demo</title>
+<link rel="stylesheet" href="keyword-highlighter.css">
+<style>
+  /* --- demo page chrome only (NOT part of the highlighter) --- */
+  body{margin:0;font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#1a1a1a;background:#f8f9fa}
+  #topbar{position:sticky;top:0;z-index:100;background:#0050b3;color:#fff;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:.4rem .8rem;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+  .tb-c{display:flex;justify-content:center}
+  .tb-r{display:flex;align-items:center;justify-content:flex-end;gap:.75rem}
+  .tb-c input{width:210px;height:34px;border:none;border-radius:17px;padding:0 14px;font:600 .9rem/1 sans-serif}
+  /* Reuse a single ".drw-btn" style for toolbar buttons (the highlighter's
+     toggle reuses this class + the .drw-btn--on state from the CSS file). */
+  .drw-btn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.4);border-radius:5px;color:#fff;cursor:pointer;font:.82rem/1.4 sans-serif;font-weight:600;padding:4px 10px;display:flex;align-items:center;gap:4px;text-decoration:none}
+  .drw-btn svg{width:14px;height:14px;fill:currentColor}
+  .main{max-width:900px;margin:0 auto;padding:1.5rem 1rem 4rem}
+  .para-block{padding:.35rem 0;line-height:1.7;border-top:1px solid #f0f0f0}
+  .claim-block{padding:.5rem 0;line-height:1.7;border-top:1px solid #eee}
+  .para-num{font-weight:700;color:#0050b3}
+  .tabs{display:flex;border-bottom:2px solid #e5e7eb;margin-bottom:1.25rem}
+  .tab-btn{padding:.45rem 1.1rem;border:none;background:none;cursor:pointer;font-size:.93rem;color:#6b7280;border-bottom:2px solid transparent;margin-bottom:-2px}
+  .tab-btn.hl-tab-active{color:#0050b3;font-weight:600;border-bottom-color:#0050b3}
+</style>
+</head>
+<body>
+
+<!-- ============================ TOPBAR ============================ -->
+<div id="topbar">
+  <div></div>
+  <div class="tb-c"><input value="WO2021154929A1" aria-label="Publication number"></div>
+  <div class="tb-r">
+    <!-- OPTIONAL: toggle button that shows/hides the highlighter UI -->
+    <button id="hlToggle" class="drw-btn drw-btn--on" type="button" aria-pressed="true" aria-label="Toggle keyword highlighter" title="Show or hide the keyword highlighter">
+      <svg viewBox="0 0 24 24"><path d="M17.75 7L14 3.25l-10 10V17h3.75l10-10zm2.96-2.96a.996.996 0 0 0 0-1.41L18.37.29a.996.996 0 0 0-1.41 0L15 2.25 18.75 6l1.96-1.96zM2 20h20v3H2z"/></svg>
+      Highlight
+    </button>
+  </div>
+</div>
+
+<!-- ==================== HIGHLIGHTER TOOLBAR (required markup) ==================== -->
+<div id="hl-bar">
+  <div class="hl-input-wrap">
+    <span aria-hidden="true" style="color:#5f6368;font-size:15px">&#9639;</span>
+    <input type="text" id="hl-input" placeholder="Add keyword…" autocomplete="off" spellcheck="false" aria-label="Add highlight keyword">
+    <button class="hl-add-btn" id="hl-add" type="button" aria-label="Add keyword">+</button>
+  </div>
+
+  <!-- OPTIONAL: ? syntax help -->
+  <div class="hl-help">
+    <button id="hlHelpBtn" class="hl-help-btn" type="button" aria-label="Query syntax help" title="Query syntax">?</button>
+    <div class="hl-help-pop" id="hlHelpPop" role="dialog" aria-label="Query syntax">
+      <div class="hl-help-title">Keyword syntax</div>
+      <div class="hl-help-grp">Truncation</div>
+      <div class="hl-help-row"><code>*</code><span>any characters — <b>comput*</b> &rarr; computer, computing</span></div>
+      <div class="hl-help-row"><code>?</code><span>exactly one character — <b>organi?ation</b></span></div>
+      <div class="hl-help-grp">Proximity <span class="hl-help-note">(within a paragraph / claim)</span></div>
+      <div class="hl-help-row"><code>nW</code><span>within n words, ordered — <b>anode 3W coating</b></span></div>
+      <div class="hl-help-row"><code>nD</code><span>within n words, either order — <b>power 5D transmission</b></span></div>
+      <div class="hl-help-grp">Boolean</div>
+      <div class="hl-help-row"><code>AND</code><span>both present — <b>anode AND coating</b></span></div>
+      <div class="hl-help-row"><code>OR</code><span>either term — <b>nickel OR cobalt</b></span></div>
+      <div class="hl-help-row"><code>NOT</code><span>exclude — <b>battery NOT lithium</b></span></div>
+      <div class="hl-help-foot">Whole-word and case-insensitive by default.</div>
+    </div>
+  </div>
+
+  <div class="hl-swatches" id="hl-swatches"></div>
+  <div class="hl-sep"></div>
+  <div class="hl-chips" id="hl-chips"></div>
+
+  <div class="hl-nav">
+    <!-- OPTIONAL: named profiles -->
+    <div class="hl-prof">
+      <select id="hl-profile" aria-label="Highlight profile"></select>
+      <button id="hl-prof-new" type="button" title="Save current keywords as a new profile">New</button>
+      <button id="hl-prof-save" type="button" title="Overwrite the selected profile">Save</button>
+      <button id="hl-prof-del" type="button" title="Delete the selected profile">&#10005;</button>
+    </div>
+    <!-- prev / next navigator -->
+    <div class="hl-navstep">
+      <button id="hl-prev" type="button" aria-label="Previous match">&#9650;</button>
+      <span id="hl-navlabel">0 / 0</span>
+      <button id="hl-next" type="button" aria-label="Next match">&#9660;</button>
+    </div>
+  </div>
+</div>
+
+<!-- minimap strip (required) -->
+<div id="hl-map" aria-hidden="true"></div>
+
+<!-- ============================ CONTENT ============================ -->
+<div class="main">
+  <h1 style="font-size:1.25rem">Combination therapy for treating abnormal cell growth</h1>
+
+  <div class="tabs">
+    <button class="tab-btn hl-tab-active" data-pane="ft-desc" onclick="showTab('ft-desc',this)">Description</button>
+    <button class="tab-btn" data-pane="ft-claims" onclick="showTab('ft-claims',this)">Claims</button>
+  </div>
+
+  <!-- PANE 1 -->
+  <div id="ft-desc">
+    <div class="para-block"><span class="para-num">[0001]</span> The present invention relates to a combination therapy comprising an inhibitor and a second agent for treating abnormal cell growth such as cancer. The inhibitor targets a kinase and the second agent modulates a signalling pathway.</div>
+    <div class="para-block"><span class="para-num">[0002]</span> In the combination therapy, the inhibitor is administered together with the agent. The inhibitor concentration and the agent dose are selected to treat the abnormal cell growth while limiting toxicity to normal cells.</div>
+    <div class="para-block"><span class="para-num">[0003]</span> A method of treating cancer comprises administering the inhibitor and the agent, monitoring cell growth, and adjusting the combination to maintain an effective inhibitor concentration in the tumour.</div>
+    <div class="para-block"><span class="para-num">[0004]</span> Repeated the word inhibitor inhibitor inhibitor to give the minimap and the counter something to work with across a longer paragraph of description text that wraps over several lines so the scroll position is meaningful.</div>
+  </div>
+
+  <!-- PANE 2 (hidden until its tab is chosen) -->
+  <div id="ft-claims" style="display:none">
+    <div class="claim-block"><span class="para-num">1.</span> A combination therapy comprising an inhibitor and an agent for treating abnormal cell growth.</div>
+    <div class="claim-block"><span class="para-num">2.</span> The combination therapy of claim 1, wherein the inhibitor is a kinase inhibitor and the agent targets a signalling pathway.</div>
+  </div>
+</div>
+
+<!-- host's own tab switcher (the highlighter piggybacks on it) -->
+<script>
+  function showTab(paneId, btn){
+    document.getElementById('ft-desc').style.display = (paneId==='ft-desc') ? '' : 'none';
+    document.getElementById('ft-claims').style.display = (paneId==='ft-claims') ? '' : 'none';
+    document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.toggle('hl-tab-active', b===btn); });
+  }
+</script>
+
+<!-- the highlighter -->
+<script src="keyword-highlighter.js"></script>
+<script>
+  KeywordHighlighter.init({
+    paneSelector: "#ft-desc, #ft-claims",
+    blockSelector: ".para-block, .claim-block, p, li, td, th, h1, h2, h3, h4, h5, h6",
+    skipSelector: ".para-num",
+    tabButtonSelector: ".tab-btn",
+    topbarSelector: "#topbar",
+    storageKey: "demo-highlighter"
+  });
+</script>
+
+</body>
+</html>

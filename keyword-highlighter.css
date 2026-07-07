@@ -1,0 +1,71 @@
+/* Keyword Highlighter styles. Self-contained; no external fonts required.
+   The accent colour is #0050b3 — search/replace to rebrand. */
+
+/* --- the toolbar --- */
+#hl-bar{position:sticky;z-index:90;background:#fff;border-bottom:1px solid #e2e6ec;padding:7px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font:13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.hl-input-wrap{display:flex;align-items:center;gap:6px;background:#f1f3f6;border:1px solid #d7dce3;border-radius:16px;padding:3px 6px 3px 12px}
+.hl-input-wrap input{border:none;background:none;outline:none;font-size:13px;width:160px;color:#202124}
+.hl-add-btn{background:#0050b3;color:#fff;border:none;border-radius:12px;width:22px;height:22px;cursor:pointer;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center}
+
+/* --- ? help popover --- */
+.hl-help{position:relative;display:flex;align-items:center}
+.hl-help-btn{width:20px;height:20px;border-radius:50%;border:1px solid #b9c8dc;background:#fff;color:#0050b3;font-weight:700;font-size:12px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.hl-help-btn:hover{background:#e8f0fe}
+.hl-help-pop{position:absolute;top:calc(100% + 6px);left:0;z-index:200;width:342px;background:#fff;border:1px solid #dadce0;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);padding:10px 12px;display:none;font-size:12px;color:#333}
+.hl-help-pop.show{display:block}
+.hl-help-title{font-weight:700;color:#0050b3;margin-bottom:4px;font-size:13px}
+.hl-help-grp{font-weight:700;color:#555;margin:8px 0 3px;text-transform:uppercase;letter-spacing:.04em;font-size:10.5px}
+.hl-help-note{font-weight:400;text-transform:none;letter-spacing:0;color:#999}
+.hl-help-row{display:grid;grid-template-columns:46px 1fr;gap:8px;padding:2px 0;align-items:baseline}
+.hl-help-row code{background:#f1f3f6;border:1px solid #e2e6ec;border-radius:4px;padding:1px 5px;font-family:monospace;font-size:11px;color:#0050b3;text-align:center}
+.hl-help-row b{color:#202124;font-weight:600}
+.hl-help-foot{margin-top:8px;padding-top:6px;border-top:1px solid #f0f0f0;color:#6b7280}
+
+/* --- colour swatches --- */
+.hl-swatches{display:flex;gap:4px}
+.hl-sw{width:20px;height:20px;border-radius:5px;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.hl-sw.sel{outline:2px solid #0050b3;outline-offset:1px}
+.hl-sep{width:1px;height:22px;background:#e2e6ec}
+
+/* --- keyword chips --- */
+.hl-chips{display:flex;gap:6px;flex-wrap:wrap}
+.hl-chip{display:inline-flex;align-items:center;gap:6px;border-radius:14px;padding:2px 5px 2px 9px;font-size:12px}
+.hl-chip .hl-dot{width:9px;height:9px;border-radius:2px;cursor:pointer;flex:0 0 auto}
+.hl-chip .hl-label{cursor:pointer}
+.hl-chip .hl-cnt{background:rgba(0,0,0,.08);border-radius:9px;padding:0 6px;font-weight:500}
+.hl-chip .hl-ico{cursor:pointer;font-size:12px;opacity:.65;font-family:monospace}
+.hl-chip .hl-ico:hover{opacity:1}
+.hl-chip.hl-hidden{opacity:.5}
+
+/* --- profiles + prev/next navigator --- */
+.hl-nav{margin-left:auto;display:flex;align-items:center;gap:10px}
+.hl-prof{display:flex;align-items:center;gap:4px}
+.hl-prof select{font-size:12px;max-width:140px}
+.hl-prof button{font-size:12px;border:1px solid #d7dce3;background:#fff;border-radius:5px;padding:2px 7px;cursor:pointer;color:#3a3f45}
+.hl-prof button:hover{background:#f1f3f6}
+.hl-navstep{display:flex;align-items:center;gap:2px;background:#f1f3f6;border:1px solid #d7dce3;border-radius:14px;padding:2px 6px}
+.hl-navstep button{border:none;background:none;cursor:pointer;font-size:14px;line-height:1;color:#3a3f45;padding:0 2px}
+.hl-navstep span{min-width:48px;text-align:center;font-size:12px}
+
+/* --- the highlight marks in the text --- */
+mark.hl{border-radius:2px;padding:0 1px;color:inherit}
+mark.hl.hl-active{outline:2px solid #0050b3}
+
+/* --- the x-ray minimap / drag scrollbar --- */
+#hl-map{position:fixed;top:0;right:0;width:12px;height:100vh;z-index:80;pointer-events:auto;cursor:ns-resize;background:rgba(0,0,0,.04)}
+#hl-map .hl-tick{position:absolute;height:2px;border-radius:1px;pointer-events:none}
+#hl-map .hl-view{position:absolute;left:0;right:0;background:rgba(0,80,179,.16);border:1px solid rgba(0,80,179,.5);border-radius:2px;pointer-events:none}
+
+/* --- optional topbar toggle button (reuses your button class; this is the
+       "active/on" state). If your toolbar button uses a different class,
+       point the JS at it and style the on-state here. --- */
+.drw-btn--on{background:rgba(255,255,255,.32);border-color:rgba(255,255,255,.7)}
+
+/* --- active tab indicator set during prev/next auto-switch (optional) --- */
+.hl-tab-active{color:#0050b3;font-weight:600;border-bottom:2px solid #0050b3}
+
+/* --- print: hide chrome, keep highlight colours --- */
+@media print{
+  #hl-bar,#hl-map{display:none}
+  mark.hl{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
